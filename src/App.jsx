@@ -1,84 +1,14 @@
 
-import { useState, useEffect } from 'react'
 import Guitar from "./components/Guitar"
 import Header from "./components/Header"
-import { db } from "./data/db"
+import { useCart } from './hooks/useCart'
 
 
 function App() {
 
-  const [data] = useState(db)
-  const [cart, setCart] = useState([])
-  const MAX_ITEM = 5
-  const MIN_ITEM = 1
+  const { data, cart, addCart, removeCart, incrementQuantity, decrementQuantity, emptyCart, isEmpty, cartTotal } = useCart()
 
 
-  const initialCart = () => {
-
-    const localStorageCart = localStorage.getItem('cart')
-
-    return localStorageCart ? JSON.parse(localStorageCart) : []
-
-
-  }
-
-
-  useEffect(() => {
-
-    localStorage.setItem('cart', JSON.stringify(cart))
-  }, [cart])
-
-  function addCart(item) {
-
-    const itemExist = cart.findIndex(guitar => guitar.id === item.id)
-
-    if (itemExist >= 0) {
-      if (cart[itemExist].quantity >= MAX_ITEM) return
-      const updateCart = [...cart]
-      updateCart[itemExist].quantity++
-      setCart(updateCart)
-
-    } else {
-      item.quantity = 1
-      setCart([...cart, item])
-    }
-  }
-
-  function removeCart(id) {
-    setCart(prevCar => prevCar.filter(guitar => guitar.id !== id))
-  }
-
-  function incrementQuantity(id) {
-    const updateCart = cart.map(item => {
-      if (item.id === id && item.quantity < MAX_ITEM) {
-        return {
-          ...item, quantity: item.quantity + 1
-        }
-      }
-      return item
-    })
-    setCart(updateCart)
-  }
-
-  function decrementQuantity(id) {
-
-    const updateCart = cart.map(item => {
-
-      if (item.id === id && item.quantity > MIN_ITEM) {
-        return {
-
-          ...item, quantity: item.quantity - 1
-        }
-      }
-
-      return item
-    })
-    setCart(updateCart)
-  }
-
-  function emptyCart() {
-    setCart([])
-  }
 
   return (
     <>
@@ -90,6 +20,9 @@ function App() {
         incrementQuantity={incrementQuantity}
         decrementQuantity={decrementQuantity}
         emptyCart={emptyCart}
+        isEmpty={isEmpty}
+        cartTotal={cartTotal}
+
       />
 
       <main className="container-xl mt-5">
@@ -104,7 +37,6 @@ function App() {
               <Guitar
                 key={guitar.id}
                 guitar={guitar}
-                setCart={setCart}
                 addCart={addCart}
               />
 
